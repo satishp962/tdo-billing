@@ -1,0 +1,17 @@
+node_modules
+.next
+.env*
+!.env.example
+data/*.json
+data/*.tmp
+*.tsbuildinfo
+/*-preview.jpg
+/collapsible-configurator.jpg
+/compact-description-table.jpg
+/compact-invoice-editor.jpg
+/date-picker-fixed.jpg
+/invoice-details-redesign.jpg
+/multiple-invoice-rows.jpg
+/shadcn-configurator-aligned.jpg
+/global-bank-settings.jpg
+/searchable-client-picker.jpg

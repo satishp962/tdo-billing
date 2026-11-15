@@ -1,0 +1,10 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {amounts,gstReport,type Store} from '../lib/gst.ts';
+const s:Store={settings:{name:'Agency',gstin:'29ABCDE1234F1Z5',state:'29',address:'',bank:'',email:''},clients:[{id:'c',name:'Client',gstin:'29ABCDE1234F1Z5',state:'29',site:'',guards:1,email:'',contact:''}],invoices:[{id:'i',number:'INV-1',clientId:'c',date:'2026-11-01',due:'2026-11-30',description:'Guard',quantity:2,rate:10000,gstRate:18,rcm:false,paid:0,status:'issued'}]};
+test('intrastate GST splits correctly',()=>{assert.deepEqual(amounts(s.invoices[0],s.clients[0],s.settings),{taxable:20000,cgst:1800,sgst:1800,igst:0,tax:3600,total:23600})});
+test('interstate GST and reverse charge receivable',()=>{assert.equal(amounts(s.invoices[0],{...s.clients[0],state:'27',gstin:'27ABCDE1234F1Z5'},s.settings).igst,3600);assert.equal(amounts({...s.invoices[0],rcm:true},s.clients[0],s.settings).total,20000)});
+test('GSTR1 groups registered invoices and excludes drafts',()=>{const r=gstReport({...s,invoices:[...s.invoices,{...s.invoices[0],id:'draft',status:'draft'}]},'2026-11','gstr1');assert.equal(r.fp,'112026');assert.equal(r.b2b[0].inv.length,1);assert.equal(r.b2b[0].inv[0].itms[0].itm_det.camt,1800)});
+test('GSTR3B excludes recipient reverse charge liability',()=>{const r=gstReport({...s,invoices:[{...s.invoices[0],rcm:true}]},'2026-11','gstr3b');assert.equal(r.sup_details.osup_det.txval,0);assert.equal(r.review_required,true)});
+test('missing GSTIN blocks exports',()=>{assert.throws(()=>gstReport({...s,settings:{...s.settings,gstin:''}},'2026-11','gstr1'),/GSTIN/)});
+test('GSTIN overrides stale client state for tax and export place of supply',()=>{const c={...s.clients[0],gstin:'27ABCDE1234F1Z5'};const state={...s,clients:[c]};assert.equal(amounts(s.invoices[0],c,s.settings).igst,3600);assert.equal(gstReport(state,'2026-11','gstr1').b2b[0].inv[0].pos,'27')});

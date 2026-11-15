@@ -1,0 +1,10 @@
+'use client';
+import {useState} from 'react';
+import {Button} from '@/components/ui/button';
+import {Label} from '@/components/ui/label';
+import {Input} from '@/components/ui/input';
+import {Card,CardHeader,CardTitle,CardDescription,CardContent} from '@/components/ui/card';
+import {parseBankAccount} from '@/lib/bank';
+import type {BankAccount} from '@/lib/gst';
+const fields=[['bankName','Bank name','e.g. HDFC Bank'],['accountHolder','Account holder name','Name on the account'],['accountNumber','Account number','Account number'],['ifsc','IFSC','e.g. HDFC0001234'],['branch','Branch','Branch name']] as const;
+export function BankSettings({value,account,busy,onSave}:{value:string;account?:BankAccount;busy:boolean;onSave:(bank:BankAccount)=>void}){const [bank,setBank]=useState<BankAccount>(()=>account||parseBankAccount(value));return <Card className="bank-settings"><CardHeader><CardTitle>Default bank details</CardTitle><CardDescription>Used on new invoices. Existing invoices keep their saved details.</CardDescription></CardHeader><CardContent><form onSubmit={e=>{e.preventDefault();onSave(bank)}}><div className="bank-account-grid">{fields.map(([key,label,placeholder])=><div className="bank-account-field" key={key}><Label htmlFor={`bank-${key}`}>{label}</Label><Input id={`bank-${key}`} type="text" inputMode={key==='accountNumber'?'numeric':'text'} autoComplete="off" maxLength={key==='ifsc'?11:key==='accountNumber'?34:150} pattern={key==='ifsc'?'[A-Z]{4}0[A-Z0-9]{6}':key==='accountNumber'?'[0-9]{6,34}':undefined} placeholder={placeholder} value={bank[key]} onChange={e=>setBank(v=>({...v,[key]:key==='ifsc'?e.target.value.toUpperCase():e.target.value}))}/></div>)}</div>{!account&&value.trim()&&<div className="legacy-bank-details"><b>Previously saved details</b><p>Check the fields above before saving. Unlabelled details need to be entered manually.</p><pre>{value}</pre></div>}<p>You can edit the formatted bank details separately on each invoice. Leave all fields blank to clear the defaults.</p><Button type="submit" disabled={busy}>{busy?'Saving…':'Save bank details'}</Button></form></CardContent></Card>}

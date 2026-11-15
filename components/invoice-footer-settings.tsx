@@ -1,0 +1,5 @@
+import {Input} from '@/components/ui/input';
+import {Label} from '@/components/ui/label';
+import {Textarea} from '@/components/ui/textarea';
+import type {InvoiceFooter} from '@/lib/gst';
+export function InvoiceFooterSettings({value}:{value:InvoiceFooter}){return <section className="footer-settings"><h2>Invoice footer</h2><p>Appears on all invoice previews and printed PDFs. Leave a field blank to hide it.</p><div className="form-grid">{([['itcNumber','ITC number'],['gstin','Footer GSTIN'],['declaration','Declaration'],['signatory','Signatory heading'],['designation','Signature designation']] as const).map(([key,label])=><Label key={key} htmlFor={'footer-'+key}><span>{label}</span><Input id={'footer-'+key} name={'footer-'+key} defaultValue={value[key]} maxLength={key==='gstin'?15:100}/></Label>)}<Label className="field-address" htmlFor="footer-paymentTerms"><span>Payment terms</span><Textarea id="footer-paymentTerms" name="footer-paymentTerms" defaultValue={value.paymentTerms} maxLength={300} rows={2}/></Label></div><p>Footer GSTIN is display text. Agency GSTIN above is used for tax calculations and GST reports.</p></section>}

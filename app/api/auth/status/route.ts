@@ -1,0 +1,1 @@
+export async function GET(){return Response.json({demo:!process.env.APP_PASSWORD&&(process.env.NODE_ENV!=='production'||process.env.ALLOW_LOCAL_PREVIEW==='true')},{headers:{'Cache-Control':'no-store'}});}

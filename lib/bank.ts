@@ -1,0 +1,11 @@
+import type {Store,BankAccount} from './gst';
+export function setBankDefaults(store:Store,bank:unknown){if(typeof bank!=='string'||bank.length>2000)throw Error('Bank details must be text, up to 2000 characters.');
+// Freeze legacy invoice values before changing defaults for future invoices.
+for(const invoice of store.invoices){if(invoice.bankDetails===undefined)invoice.bankDetails=store.settings.bank||'';}
+store.settings.bank=bank;
+}
+
+export function formatBankAccount(bank:BankAccount){return ([['Bank',bank.bankName],['Account holder',bank.accountHolder],['Account number',bank.accountNumber],['IFSC',bank.ifsc],['Branch',bank.branch]] as const).filter(([,v])=>v.trim()).map(([label,v])=>`${label}: ${v.trim()}`).join('\n');}
+export function validateBankAccount(value:unknown):BankAccount{if(!value||typeof value!=='object')throw Error('Enter bank details.');const bank={} as BankAccount;for(const key of ['bankName','accountHolder','accountNumber','ifsc','branch'] as const){const text=(value as Record<string,unknown>)[key];if(typeof text!=='string'||text.length>150)throw Error('Bank fields must be text, up to 150 characters each.');bank[key]=text.trim();}bank.ifsc=bank.ifsc.toUpperCase();if(bank.ifsc&&!/^[A-Z]{4}0[A-Z0-9]{6}$/.test(bank.ifsc))throw Error('Enter an 11-character IFSC, with zero as the fifth character.');if(bank.accountNumber&&!/^[0-9]{6,34}$/.test(bank.accountNumber))throw Error('Account number must contain 6 to 34 digits.');return bank;}
+export function setBankAccountDefaults(store:Store,value:unknown){const bank=validateBankAccount(value);setBankDefaults(store,formatBankAccount(bank));store.settings.bankAccount=bank;}
+export function parseBankAccount(text:string):BankAccount{const bank:BankAccount={bankName:'',accountHolder:'',accountNumber:'',ifsc:'',branch:''};for(const line of text.split('\n')){const match=line.match(/^\s*(bank(?: name)?|number|account (?:holder(?: name)?|name|number)|a\/?c(?: no\.?)?|ifsc(?: code)?|branch)\s*:\s*(.*)$/i);if(!match)continue;const key=match[1].toLowerCase();bank[key.startsWith('bank')?'bankName':key.startsWith('ifsc')?'ifsc':key==='branch'?'branch':key.includes('number')||key.startsWith('a/')||key==='ac'?'accountNumber':'accountHolder']=match[2].trim();}return bank;}
