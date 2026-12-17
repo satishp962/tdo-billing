@@ -9,8 +9,8 @@ export function latestTemplate(store:Store,clientId:string,month:string){return 
 export function bulkDraft(store:Store,clientId:string,month:string,date:string,due:string):Invoice{
  const client=store.clients.find(c=>c.id===clientId);if(!client)throw Error('Client not found.');const period=monthPeriod(month),source=latestTemplate(store,clientId,month);
  const invoice:Invoice=source?structuredClone(source):{id:'',number:'',clientId,date,due,description:'Security charges',quantity:client.guards||1,rate:0,gstRate:18,rcm:false,paid:0,status:'draft',serviceChargeRate:0,sac:'998525'};
- // Preserve contract descriptions. Month-specific wording can be adjusted during review.
- return {...invoice,id:'bulk-'+clientId,number:nextInvoiceNumber(store,month),clientId,date,due,periodStart:period.start,periodEnd:period.end,status:'draft',paid:0,lineItems:structuredClone(invoiceLines(invoice)),clientSnapshot:{...client},billingAddress:source?.billingAddress??client.site,bankDetails:source?.bankDetails??store.settings.bank,invoiceFooter:invoiceFooter(store.settings,source?.invoiceFooter)};
+ const lineItems=structuredClone(invoiceLines(invoice));if(!source||/^Security charges for the month(?: of .*)?$/i.test(lineItems[0].description))lineItems[0].description='Security services';const description=lineItems[0].description;
+ return {...invoice,id:'bulk-'+clientId,number:nextInvoiceNumber(store,month),clientId,date,due,periodStart:period.start,periodEnd:period.end,status:'draft',paid:0,description,lineItems,clientSnapshot:{...client},billingAddress:source?.billingAddress??client.site,bankDetails:source?.bankDetails??store.settings.bank,invoiceFooter:invoiceFooter(store.settings,source?.invoiceFooter)};
 }
 export function createBulkInvoices(store:Store,input:unknown):string[]{
  if(!input||typeof input!=='object')throw Error('Choose invoices to create.');const p=input as {month:string;invoices:Invoice[]};const period=monthPeriod(p.month);

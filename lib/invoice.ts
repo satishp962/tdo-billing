@@ -1,5 +1,6 @@
 import type {Invoice} from './gst';
 export function billingPeriod(i:Invoice){return {start:i.periodStart||i.date.slice(0,7)+'-01',end:i.periodEnd||`${i.date.slice(0,7)}-${new Date(Number(i.date.slice(0,4)),Number(i.date.slice(5,7)),0).getDate()}`};}
+export function monthlyDescription(date:string){const [year,month]=date.split('-');const name=['January','February','March','April','May','June','July','August','September','October','November','December'][Number(month)-1];return `Security Charges For The Month Of ${name} ${year}`;}
 export function invoiceLines(i:Invoice){return i.lineItems?.length?i.lineItems:[{description:i.description,sac:i.sac||'998525',quantity:i.quantity,rate:i.rate}];}
 export function serviceAmounts(i:Invoice){const base=invoiceLines(i).reduce((sum,line)=>sum+Math.round((line.quantity*line.rate+Number.EPSILON)*100)/100,0);return {base:Math.round((base+Number.EPSILON)*100)/100,service:Math.round((base*(i.serviceChargeRate||0)/100+Number.EPSILON)*100)/100};}
 const ones=['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve','Thirteen','Fourteen','Fifteen','Sixteen','Seventeen','Eighteen','Nineteen'];

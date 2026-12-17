@@ -20,11 +20,13 @@ export async function printInvoicePages(invoices:HTMLElement[]){
  const root=doc.getElementById('invoice-print-root')!;
  const pages=invoices.map(invoice=>{const page=doc.createElement('section');page.className='invoice-print-page';const paper=invoice.cloneNode(true) as HTMLElement;paper.style.transform='';page.appendChild(paper);root.appendChild(page);return {page,paper};});
  await Promise.all(loaded);await doc.fonts.ready;await Promise.all(Array.from(root.querySelectorAll('img')).map(img=>img.decode()));
- for(const {page,paper} of pages){
+ const fitPages=()=>{for(const {page,paper} of pages){
+ paper.style.transform='';
  const details=Array.from(paper.querySelectorAll<HTMLElement>('.description-box')).at(-1);
  if(details){details.style.minHeight='';const spare=Math.max(0,page.clientHeight-2-paper.getBoundingClientRect().height);details.style.minHeight=`${details.getBoundingClientRect().height+spare}px`;}
  const scale=Math.min(1,(page.clientHeight-2)/Math.max(paper.scrollHeight,paper.getBoundingClientRect().height),(page.clientWidth-2)/Math.max(paper.scrollWidth,paper.getBoundingClientRect().width));paper.style.transform=`scale(${scale})`;
- }
+ }};
+ fitPages();win.addEventListener('beforeprint',fitPages);
  win.addEventListener('afterprint',()=>frame.remove(),{once:true});win.focus();win.print();
  }catch(error){frame.remove();throw error;}
 }
